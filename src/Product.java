@@ -1,7 +1,10 @@
-public abstract class Product {
+public abstract class Product implements Searchable {
     protected String name;
 
     public Product(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Название продукта не может быть null или пустым/содержать только пробелы");
+        }
         this.name = name;
     }
 
@@ -11,9 +14,23 @@ public abstract class Product {
 
     public abstract double getPrice();
 
-    // Новый абстрактный метод
     public abstract boolean isSpecial();
 
     @Override
     public abstract String toString();
+
+    @Override
+    public String getSearchTerm() {
+        return name;
+    }
+
+    @Override
+    public String getContentType() {
+        return "PRODUCT";
+    }
+
+    @Override
+    public String getSearchableName() {
+        return name;
+    }
 }
