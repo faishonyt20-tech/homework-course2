@@ -1,35 +1,37 @@
-public class SearchEngine {
-    private Searchable[] items;
-    private int size;
+import java.util.ArrayList;
+import java.util.List;
 
-    public SearchEngine(int maxSize) {
-        this.items = new Searchable[maxSize];
-        this.size = 0;
+public class SearchEngine {
+    private List<Searchable> items;
+
+    public SearchEngine() {
+        this.items = new ArrayList<>();
     }
 
     public void add(Searchable item) {
-        if (size < items.length) {
-            items[size] = item;
-            size++;
-        }
+        items.add(item);
     }
 
-    public Searchable[] search(String query) {
-        Searchable[] results = new Searchable[5];
-        int count = 0;
+    // Метод поиска - возвращает ВСЕ подходящие результаты
+    public List<Searchable> search(String query) {
+        List<Searchable> results = new ArrayList<>();
 
-        for (int i = 0; i < size; i++) {
-            if (items[i] != null && items[i].getSearchTerm().toLowerCase().contains(query.toLowerCase())) {
-                results[count] = items[i];
-                count++;
-                if (count == 5) {
-                    break;
-                }
+        if (query == null || query.isEmpty()) {
+            return results;
+        }
+
+        String queryLower = query.toLowerCase();
+
+        for (Searchable item : items) {
+            if (item != null && item.getSearchTerm().toLowerCase().contains(queryLower)) {
+                results.add(item);
             }
         }
+
         return results;
     }
 
+    // Метод поиска наиболее подходящего элемента
     public Searchable findBestMatch(String search) throws BestResultNotFound {
         if (search == null || search.isEmpty()) {
             throw new BestResultNotFound(search);
@@ -39,14 +41,14 @@ public class SearchEngine {
         Searchable bestMatch = null;
         int maxCount = 0;
 
-        for (int i = 0; i < size; i++) {
-            if (items[i] != null) {
-                String searchTerm = items[i].getSearchTerm().toLowerCase();
+        for (Searchable item : items) {
+            if (item != null) {
+                String searchTerm = item.getSearchTerm().toLowerCase();
                 int count = countOccurrences(searchTerm, searchLower);
 
                 if (count > maxCount) {
                     maxCount = count;
-                    bestMatch = items[i];
+                    bestMatch = item;
                 }
             }
         }
@@ -71,5 +73,10 @@ public class SearchEngine {
         }
 
         return count;
+    }
+
+    // Дополнительный метод для получения всех элементов
+    public List<Searchable> getAllItems() {
+        return new ArrayList<>(items);
     }
 }
