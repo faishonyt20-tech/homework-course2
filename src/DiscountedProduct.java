@@ -4,6 +4,12 @@ public class DiscountedProduct extends Product {
 
     public DiscountedProduct(String name, double basePrice, int discountPercent) {
         super(name);
+        if (basePrice <= 0) {
+            throw new IllegalArgumentException("Базовая цена продукта должна быть строго больше 0, получено: " + basePrice);
+        }
+        if (discountPercent < 0 || discountPercent > 100) {
+            throw new IllegalArgumentException("Скидка должна быть в диапазоне от 0 до 100 включительно, получено: " + discountPercent);
+        }
         this.basePrice = basePrice;
         this.discountPercent = discountPercent;
     }
@@ -15,7 +21,7 @@ public class DiscountedProduct extends Product {
 
     @Override
     public boolean isSpecial() {
-        return true;  // товар со скидкой - специальный
+        return true;
     }
 
     @Override
