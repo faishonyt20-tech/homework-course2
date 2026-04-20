@@ -1,32 +1,38 @@
-public class SearchEngine {
-    private Searchable[] items;
-    private int size;
+import java.util.ArrayList;
+import java.util.List;
 
-    public SearchEngine(int maxSize) {
-        this.items = new Searchable[maxSize];
-        this.size = 0;
+public class SearchEngine {
+    private List<Searchable> items;
+
+    public SearchEngine() {
+        this.items = new ArrayList<>();
     }
 
     public void add(Searchable item) {
-        if (size < items.length) {
-            items[size] = item;
-            size++;
-        }
+        items.add(item);
     }
 
-    public Searchable[] search(String query) {
-        Searchable[] results = new Searchable[5];
-        int count = 0;
+    public List<Searchable> search(String query) {
+        List<Searchable> results = new ArrayList<>();
 
-        for (int i = 0; i < size; i++) {
-            if (items[i] != null && items[i].getSearchTerm().toLowerCase().contains(query.toLowerCase())) {
-                results[count] = items[i];
-                count++;
-                if (count == 5) {
-                    break;
+        if (query == null || query.isEmpty()) {
+            return results;
+        }
+
+        String queryLower = query.toLowerCase();
+
+        for (int i = 0; i < items.size(); i++) {
+            Searchable item = items.get(i);
+
+            // Проверка на null
+            if (item != null) {
+                String searchTerm = item.getSearchTerm();
+                if (searchTerm != null && searchTerm.toLowerCase().contains(queryLower)) {
+                    results.add(item);
                 }
             }
         }
+
         return results;
     }
 
@@ -39,14 +45,19 @@ public class SearchEngine {
         Searchable bestMatch = null;
         int maxCount = 0;
 
-        for (int i = 0; i < size; i++) {
-            if (items[i] != null) {
-                String searchTerm = items[i].getSearchTerm().toLowerCase();
-                int count = countOccurrences(searchTerm, searchLower);
+        for (int i = 0; i < items.size(); i++) {
+            Searchable item = items.get(i);
 
-                if (count > maxCount) {
-                    maxCount = count;
-                    bestMatch = items[i];
+            // Проверка на null
+            if (item != null) {
+                String searchTerm = item.getSearchTerm();
+                if (searchTerm != null) {
+                    int count = countOccurrences(searchTerm.toLowerCase(), searchLower);
+
+                    if (count > maxCount) {
+                        maxCount = count;
+                        bestMatch = item;
+                    }
                 }
             }
         }
@@ -58,7 +69,6 @@ public class SearchEngine {
         return bestMatch;
     }
 
-    // Подсчет количества вхождений подстроки в строку
     private int countOccurrences(String text, String substring) {
         int count = 0;
         int index = 0;
