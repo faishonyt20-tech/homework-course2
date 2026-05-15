@@ -1,20 +1,19 @@
 import java.util.*;
 
 public class SearchEngine {
-    private List<Searchable> items;
+    private Set<Searchable> items;
 
     public SearchEngine() {
-        this.items = new ArrayList<>();
+        this.items = new HashSet<>();
     }
 
     public void add(Searchable item) {
         items.add(item);
     }
 
-    // НОВЫЙ МЕТОД: возвращает TreeMap (отсортированную по ключам)
-    public Map<String, Searchable> search(String query) {
-        // TreeMap автоматически сортирует по ключам (именам)
-        Map<String, Searchable> results = new TreeMap<>();
+    // Метод возвращает TreeSet с сортировкой через компаратор
+    public Set<Searchable> search(String query) {
+        Set<Searchable> results = new TreeSet<>(new SearchableComparator());
 
         if (query == null || query.isEmpty()) {
             return results;
@@ -26,8 +25,7 @@ public class SearchEngine {
             if (item != null) {
                 String searchTerm = item.getSearchTerm();
                 if (searchTerm != null && searchTerm.toLowerCase().contains(queryLower)) {
-                    // Ключ - имя объекта, значение - сам объект
-                    results.put(item.getSearchableName(), item);
+                    results.add(item);
                 }
             }
         }
@@ -35,7 +33,6 @@ public class SearchEngine {
         return results;
     }
 
-    // Метод поиска наиболее подходящего элемента
     public Searchable findBestMatch(String search) throws BestResultNotFound {
         if (search == null || search.isEmpty()) {
             throw new BestResultNotFound(search);
@@ -66,7 +63,6 @@ public class SearchEngine {
         return bestMatch;
     }
 
-    // Подсчет количества вхождений
     private int countOccurrences(String text, String substring) {
         int count = 0;
         int index = 0;
@@ -81,8 +77,7 @@ public class SearchEngine {
         return count;
     }
 
-    // Получение всех элементов
-    public List<Searchable> getAllItems() {
-        return new ArrayList<>(items);
+    public Set<Searchable> getAllItems() {
+        return new HashSet<>(items);
     }
 }
