@@ -1,4 +1,5 @@
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class SearchEngine {
     private Set<Searchable> items;
@@ -11,28 +12,24 @@ public class SearchEngine {
         items.add(item);
     }
 
-    // Метод возвращает TreeSet с сортировкой через компаратор
+    // МЕТОД SEARCH ПЕРЕПИСАН НА STREAM API
     public Set<Searchable> search(String query) {
-        Set<Searchable> results = new TreeSet<>(new SearchableComparator());
-
         if (query == null || query.isEmpty()) {
-            return results;
+            return new TreeSet<>(new SearchableComparator());
         }
 
         String queryLower = query.toLowerCase();
 
-        for (Searchable item : items) {
-            if (item != null) {
-                String searchTerm = item.getSearchTerm();
-                if (searchTerm != null && searchTerm.toLowerCase().contains(queryLower)) {
-                    results.add(item);
-                }
-            }
-        }
-
-        return results;
+        return items.stream()
+                .filter(item -> item != null)
+                .filter(item -> {
+                    String searchTerm = item.getSearchTerm();
+                    return searchTerm != null && searchTerm.toLowerCase().contains(queryLower);
+                })
+                .collect(Collectors.toCollection(() -> new TreeSet<>(new SearchableComparator())));
     }
 
+    // Метод поиска наиболее подходящего элемента
     public Searchable findBestMatch(String search) throws BestResultNotFound {
         if (search == null || search.isEmpty()) {
             throw new BestResultNotFound(search);

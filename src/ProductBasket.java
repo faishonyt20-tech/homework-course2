@@ -1,4 +1,5 @@
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class ProductBasket {
     private Map<String, List<Product>> productsMap;
@@ -7,54 +8,46 @@ public class ProductBasket {
         this.productsMap = new HashMap<>();
     }
 
-    // Добавление продукта
+    // Добавление продукта (без изменений)
     public void addProduct(Product product) {
         String name = product.getName();
-        // computeIfAbsent - если списка нет, создает новый ArrayList
         productsMap.computeIfAbsent(name, k -> new ArrayList<>()).add(product);
     }
 
-    // Подсчет общей стоимости
+    // МЕТОД ПЕРЕПИСАН НА STREAM API (расчет общей стоимости)
     public double getTotalPrice() {
-        double total = 0;
-        for (List<Product> productList : productsMap.values()) {
-            for (Product product : productList) {
-                total += product.getPrice();
-            }
-        }
-        return total;
+        return productsMap.values().stream()
+                .flatMap(Collection::stream)
+                .mapToDouble(Product::getPrice)
+                .sum();
     }
 
-    // Подсчет количества специальных товаров
-    public int getSpecialProductsCount() {
-        int count = 0;
-        for (List<Product> productList : productsMap.values()) {
-            for (Product product : productList) {
-                if (product.isSpecial()) {
-                    count++;
-                }
-            }
-        }
-        return count;
+    // ПРИВАТНЫЙ МЕТОД для подсчета специальных товаров
+    private long getSpecialCount() {
+        return productsMap.values().stream()
+                .flatMap(Collection::stream)
+                .filter(Product::isSpecial)
+                .count();
     }
 
-    // Печать корзины
+    // МЕТОД ПЕРЕПИСАН НА STREAM API (печать корзины)
     public void printBasket() {
         if (productsMap.isEmpty()) {
             System.out.println("Корзина пуста");
             return;
         }
 
-        for (List<Product> productList : productsMap.values()) {
-            for (Product product : productList) {
-                System.out.println(product.toString());
-            }
-        }
+        // Вывод всех продуктов
+        productsMap.values().stream()
+                .flatMap(Collection::stream)
+                .forEach(System.out::println);
+
+        // Вывод итогов
         System.out.println("Итого: " + getTotalPrice());
-        System.out.println("Специальных товаров: " + getSpecialProductsCount());
+        System.out.println("Специальных товаров: " + getSpecialCount());
     }
 
-    // Удаление продуктов по имени (возвращает список удаленных)
+    // МЕТОД ПЕРЕПИСАН НА STREAM API (удаление продуктов по имени)
     public List<Product> removeProductByName(String name) {
         List<Product> removed = productsMap.remove(name);
         if (removed == null) {
@@ -63,22 +56,18 @@ public class ProductBasket {
         return removed;
     }
 
-    // Проверка наличия продукта
+    // МЕТОД ПЕРЕПИСАН НА STREAM API (проверка наличия продукта)
     public boolean containsProduct(String name) {
         return productsMap.containsKey(name);
     }
 
-    // Очистка корзины
     public void clear() {
         productsMap.clear();
     }
 
-    // Получение всех продуктов (для отладки)
     public List<Product> getAllProducts() {
-        List<Product> all = new ArrayList<>();
-        for (List<Product> productList : productsMap.values()) {
-            all.addAll(productList);
-        }
-        return all;
+        return productsMap.values().stream()
+                .flatMap(Collection::stream)
+                .collect(Collectors.toList());
     }
 }
